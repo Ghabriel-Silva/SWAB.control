@@ -17,7 +17,7 @@ class OperatorController {
         const dataParams: GetOperatorType = req.query
         const resp: SwabFilterResponse<Operator[]> = await this.operatorServicer.getOperators(companyId, dataParams)
 
-        res.json(
+        res.status(200).json(
             successResponse(
                 resp.data,
                 OPERATOR_MESSAGES.GET.OPERATOR_FOUND,
@@ -32,7 +32,7 @@ class OperatorController {
 
         const resp: Operator = await this.operatorServicer.createOperator(companyId, data)
 
-        res.json(
+        res.status(201).json(
             successResponse(
                 !!resp,
                 OPERATOR_MESSAGES.CREATE.CREATE_SUCCESS(resp.name),
@@ -47,7 +47,7 @@ class OperatorController {
         const companyId = req.user?.companyId as string
         const resp = await this.operatorServicer.updateOperator(companyId, data, id)
 
-        res.json(
+        res.status(200).json(
             successResponse(
                 resp,
                 OPERATOR_MESSAGES.UPDATE.UPDATE_SUCCESS,

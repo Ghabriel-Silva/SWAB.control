@@ -1,3 +1,5 @@
+import PositionRepository from "../../position/repository/position.repository";
+import SectorRepository from "../../sector/repository/sector.repository";
 import { Operator } from "../../../shared/database/entities/Operator";
 import AppError from "../../../shared/errors/AppError";
 import { UpdateOperatorType } from "../dto/schemas/update.operator";
@@ -9,8 +11,10 @@ import { UpdateResult } from "typeorm";
 
 class UpdateOperator {
     constructor(
-        private operatorRepository: OperatorRepository
-    ) {}
+        private operatorRepository: OperatorRepository,
+        private positionRepository: PositionRepository,
+        private sectorRepository: SectorRepository
+    ) { }
     execute = async (companyId: string, data: UpdateOperatorType, id: string): Promise<boolean> => {
         //Buscar os dados atuais do operador 
         const operatorData: Operator | null = await this.getOperatorById(id, companyId)
@@ -34,9 +38,9 @@ class UpdateOperator {
         }
 
 
-        //verificar se o laboratorio existe 
-        if (data.laboratory !== undefined) {
-            await this.existLab(companyId, data.laboratory)
+        //Verificar se o setor está ativo e pertence à empresa
+        if (data.sector !== undefined) {
+            await this.existSector(companyId, data.sector)
         }
 
         //validar se a possition existe 
@@ -70,18 +74,24 @@ class UpdateOperator {
         return operatorData
     }
 
-    existLab = async (companyId: string, laboratoryId: string): Promise<void> => {
-        const existLaboratory = await this.operatorRepository.existeLaboratory(companyId, laboratoryId)
-        if (!existLaboratory) {
+    existSector = async (companyId: string, sectorId: string): Promise<void> => {
+        const existSector = await this.sectorRepository.existsActiveById(
+            companyId,
+            sectorId
+        )
+        if (!existSector) {
             throw new AppError(
                 404,
-                OPERATOR_MESSAGES.UPDATE.INVALID_LABORATORY
+                OPERATOR_MESSAGES.UPDATE.INVALID_SECTOR
             )
         }
     }
 
     existPosition = async (companyId: string, positionId: string): Promise<void> => {
-        const existPosition = await this.operatorRepository.existPosition(companyId, positionId)
+        const existPosition = await this.positionRepository.existsActiveById(
+            companyId,
+            positionId
+        )
         if (!existPosition) {
             throw new AppError(
                 404,

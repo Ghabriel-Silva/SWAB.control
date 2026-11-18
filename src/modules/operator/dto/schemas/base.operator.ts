@@ -10,7 +10,7 @@ export const BaseOperatorSchema = yup.object({
         .string()
         .uuid('ID inválido'),
 
-    laboratory: yup
+    sector: yup
         .string()
         .uuid('ID inválido')
 })

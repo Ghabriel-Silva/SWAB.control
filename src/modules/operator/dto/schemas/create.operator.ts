@@ -10,9 +10,9 @@ export const CreateOperatorSchema = BaseOperatorSchema.shape({
         .string()
         .required('Cargo é obrigatório'),
 
-    laboratory: yup
+    sector: yup
         .string()
-        .required('Laboratório é obrigatório')
+        .required('Setor é obrigatório')
 })
 
 export type CreateOperatorType = yup.InferType<typeof CreateOperatorSchema>

@@ -3,11 +3,6 @@ import AppError from "../../errors/AppError";
 import { UserRole } from "../../../modules/user/domain/role.enum";
 
 
-const roleHierarchy: Record<UserRole, number> = {
-    [UserRole.OWNER]: 3,
-    [UserRole.ADMIN]: 2,
-    [UserRole.LAB]: 1,
-};
 
 const authorizeRoles = (...allowedRoles: UserRole[]) => { 
     return (req: Request, res: Response, next: NextFunction) => {

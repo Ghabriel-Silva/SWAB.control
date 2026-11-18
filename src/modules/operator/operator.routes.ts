@@ -1,3 +1,5 @@
+import PositionRepository from "../position/repository/position.repository";
+import SectorRepository from "../sector/repository/sector.repository";
 import { Router } from "express";
 import authenticateMiddleware from "../../shared/http/middlewares/authenticateMiddleware";
 import authorizeRoles from "../../shared/http/middlewares/authorizeRoles";
@@ -19,9 +21,19 @@ import { GetOperatorSchema } from "./dto/schemas/get.operator";
 const operatorRoutes = Router()
 
 const operatorRepository = new OperatorRepository()
+const positionRepository = new PositionRepository()
+const sectorRepository = new SectorRepository()
 const operatorGetService = new GetOperator(operatorRepository)
-const operatorCreateService = new CreateOperator(operatorRepository)
-const operatorUpdateService = new UpdateOperator(operatorRepository)
+const operatorCreateService = new CreateOperator(
+    operatorRepository,
+    positionRepository,
+    sectorRepository
+)
+const operatorUpdateService = new UpdateOperator(
+    operatorRepository,
+    positionRepository,
+    sectorRepository
+)
 const operatorService = new OperatorService(
     operatorGetService,
     operatorCreateService,
@@ -32,6 +44,7 @@ const operatorService = new OperatorService(
 
 const operatorController = new OperatorController(operatorService)
 
+//Busca operador com base em filtros
 operatorRoutes.get('/',
     authenticateMiddleware,
     validateData(GetOperatorSchema, 'query'),
@@ -39,6 +52,7 @@ operatorRoutes.get('/',
     asyncHandler(operatorController.getOperator)
 )
 
+//Cria Operadores 
 operatorRoutes.post('/',
     authenticateMiddleware,
     validateData(CreateOperatorSchema, 'body'),
@@ -46,6 +60,7 @@ operatorRoutes.post('/',
     asyncHandler(operatorController.createOperator)
 )
 
+//edita operadores
 operatorRoutes.patch('/:id',
     authenticateMiddleware,
     validateData(swabIdParamsSchema, 'params'),

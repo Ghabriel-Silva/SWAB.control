@@ -68,6 +68,7 @@ swabRoutes.post('/',
     asyncHandler(swabController.create)
 )
 
+//edita swab
 swabRoutes.patch('/:id/check',
     authenticateMiddleware,
     validateData(swabIdParamsSchema, 'params'),
@@ -76,6 +77,7 @@ swabRoutes.patch('/:id/check',
     asyncHandler(swabController.update)
 )
 
+//Cancela Swab
 swabRoutes.patch('/:id/status',
     authenticateMiddleware,
     validateData(swabIdParamsSchema, 'params'),
@@ -84,6 +86,7 @@ swabRoutes.patch('/:id/status',
     asyncHandler(swabController.cancelSwab)
 )
 
+//Busca Swabs
 swabRoutes.get('/',
     authenticateMiddleware,
     validateData(filterSwabsQuerySchema, 'query'),

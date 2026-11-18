@@ -19,7 +19,7 @@ export const GetOperatorSchema = BaseOperatorSchema.shape({
         .of(yup.string().uuid('Cargo deve ser valido'))
         .optional(),
 
-    laboratory: yup
+    sector: yup
         .array()
         .transform((value, originalValue) => {
             if (typeof originalValue === 'string') {
@@ -31,9 +31,6 @@ export const GetOperatorSchema = BaseOperatorSchema.shape({
         .of(yup.string().uuid('Setor deve ser valido'))
         .optional(),
 
-    isActive: yup
-        .boolean()
-        .optional(),
     page: yup
         .number()
         .transform(value => Number(value))

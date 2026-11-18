@@ -5,13 +5,14 @@ import { Company } from "./entities/Company"
 dotenv.config()
 
 import { User } from "./entities/User"
-import { Laboratory } from "./entities/Laboratory"
+import { Sector } from "./entities/Sector"
 import { Operator } from "./entities/Operator"
 import { OperatorPosition } from "./entities/OperatorPosition"
 import { Swab } from "./entities/Swab"
 import { SwabCheck } from "./entities/SwabCheck"
 import { Location } from "./entities/Location"
 import { SwabSequence } from "./entities/SwabSequence"
+import { Area } from "./entities/Area"
 
 //importando migrations
 import { CreateCompany1776092268839 } from "./migrations/1776092268839-CreateCompany"
@@ -27,7 +28,7 @@ export const AppDataSource = new DataSource({
     database: process.env.DB_NAME,
     synchronize: true,
     logging: false,
-    entities: [Company, User, Laboratory, Operator, OperatorPosition, Swab, SwabCheck, Location, SwabSequence],
+    entities: [Company, User, Sector, Operator, OperatorPosition, Swab, SwabCheck, Location, SwabSequence, Area],
     migrations: [
         CreateCompany1776092268839, //Cria Company
         CreatedUser1776172843611, //Cria usuário e relations com company

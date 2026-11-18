@@ -3,13 +3,16 @@ import { Company } from "./Company";
 import { Operator } from "./Operator";
 import { User } from "./User";
 
-@Entity('laboratory')
-export class Laboratory {
+@Entity('sector')
+export class Sector {
     @PrimaryGeneratedColumn('uuid')
     id: string
 
     @Column('varchar', { length: 100 })
     name: string
+
+    @Column('boolean', { default: true })
+    isActive: boolean
 
     @CreateDateColumn()
     createdAt: Date
@@ -17,15 +20,15 @@ export class Laboratory {
     @UpdateDateColumn()
     updatedAt: Date
 
-    @ManyToOne(() => Company, company => company.laboratories)
+    @ManyToOne(() => Company, company => company.sectors)
     @JoinColumn({ name: 'companyId' })
     company: Company
 
     //relacinamento com operadores
-    @OneToMany(() => Operator, operator => operator.laboratory)
+    @OneToMany(() => Operator, operator => operator.sector)
     operators: Operator[]
 
 
-    @OneToMany(()=>User, user =>user.laboratory)
+    @OneToMany(()=>User, user =>user.sector)
     users:User[]
 }

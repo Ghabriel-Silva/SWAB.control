@@ -9,10 +9,12 @@ export const UpdateOperatorSchema = BaseOperatorSchema.shape({
 
     position: yup
         .string()
+        .uuid('O id deve ser no formado uuid')
         .optional(),
 
-    laboratory: yup
+    sector: yup
         .string()
+        .uuid('O id deve ser no formado uuid')
         .optional(),
 
     isActive: yup

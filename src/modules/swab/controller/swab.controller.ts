@@ -16,7 +16,7 @@ class SwabController {
         const payloud = req.user as MyJwtPayload
         const response = await this.swabService.create(req.body, payloud)
 
-        return res.json(
+        return res.status(200).json(
             successResponse(
                 response,
                 !response.swabsCreate.length
@@ -34,7 +34,7 @@ class SwabController {
 
         const resultSwab: string =
             data.result === SwabCheckResult.APPROVED ? "Finalizado" : "Atualizado"
-        return res.json(
+        return res.status(200).json(
             successResponse(
                 result,
                 SWAB_MESSAGES.UPDATE.SUCCESS(result.internalCode, resultSwab)
@@ -48,7 +48,7 @@ class SwabController {
         const data = req.body
 
         const resul: CancelResponse = await this.swabService.cancelSwab(id, payload, data)
-        res.json(
+        res.status(200).json(
             successResponse(
                 resul,
                 SWAB_MESSAGES.DELETE.SUCCESS(resul.swabLote)
@@ -61,7 +61,7 @@ class SwabController {
         const payload: MyJwtPayload = req.user as MyJwtPayload
         const result = await this.swabService.filterSwabs(payload, queryList)
 
-        return res.json(
+        return res.status(200).json(
             successResponse(
                 result.data,
                 result.data.length ?

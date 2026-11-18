@@ -1,3 +1,5 @@
+import PositionRepository from "../../position/repository/position.repository";
+import SectorRepository from "../../sector/repository/sector.repository";
 import { Operator } from "../../../shared/database/entities/Operator";
 import AppError from "../../../shared/errors/AppError";
 import { OPERATOR_MESSAGES } from "../constants.ts/operator.messages";
@@ -6,12 +8,16 @@ import OperatorRepository from "../repository/operator.repository";
 
 
 export class CreateOperator {
-    constructor(private operatorRepository: OperatorRepository) { }
+    constructor(
+        private operatorRepository: OperatorRepository,
+        private positionRepository: PositionRepository,
+        private sectorRepository: SectorRepository
+    ) { }
 
     execute = async (companyId: string, data: CreateOperatorType): Promise<Operator> => {
 
         await this.existePosition(companyId, data.position)
-        await this.existeLaboratory(companyId, data.laboratory)
+        await this.existeSector(companyId, data.sector)
 
         //valida se o nome ja existe um nome igual 
         await this.existeName(companyId, data.name)
@@ -30,9 +36,12 @@ export class CreateOperator {
     }
 
     existePosition = async (companyId: string, positionId: string): Promise<void> => {
-        const possition = await this.operatorRepository.existPosition(companyId, positionId)
+        const position = await this.positionRepository.existsActiveById(
+            companyId,
+            positionId
+        )
 
-        if (!possition) {
+        if (!position) {
             throw new AppError(
                 404,
                 OPERATOR_MESSAGES.CREATE.INVALID_CARGO
@@ -40,13 +49,16 @@ export class CreateOperator {
         }
     }
 
-    existeLaboratory = async (companyId: string, laboratoryId: string): Promise<void> => {
-        const laboratory = await this.operatorRepository.existeLaboratory(companyId, laboratoryId)
+    existeSector = async (companyId: string, sectorId: string): Promise<void> => {
+        const sector = await this.sectorRepository.existsActiveById(
+            companyId,
+            sectorId
+        )
 
-        if (!laboratory) {
+        if (!sector) {
             throw new AppError(
                 404,
-                OPERATOR_MESSAGES.CREATE.INVALID_LABORATORY
+                OPERATOR_MESSAGES.CREATE.INVALID_SECTOR
             )
         }
     }

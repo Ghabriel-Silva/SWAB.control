@@ -28,7 +28,7 @@ class LoginService {
         }
 
         //Validação de usuário ativo e desavp
-        if (!user.role) {
+        if (!user.isActive || !user.role) {
             throw new AppError(400, authMessages.login.inactiveAcount)
         }
         //Cria o payloud para gerar o token

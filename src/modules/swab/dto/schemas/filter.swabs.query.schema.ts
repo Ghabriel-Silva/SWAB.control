@@ -23,9 +23,15 @@ export const filterSwabsQuerySchema = yup.object({
         .uuid('tankId deve ser um UUID válido')
         .optional(),
 
+    areaId: yup
+        .string()
+        .min(1, 'areaId deve ser um UUID válido')
+        .uuid('areaId deve ser um UUID válido')
+        .optional(),
+
     operatorId: yup
         .string()
-        // .uuid('operatorId deve ser um UUID válido') //mudar quando criar operador validos
+        .uuid('operatorId deve ser um UUID válido') //mudar quando criar operador validos
         .optional(),
 
     performedType: yup

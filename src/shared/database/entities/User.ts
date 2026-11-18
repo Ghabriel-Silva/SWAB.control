@@ -1,7 +1,8 @@
 import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 import { UserRole } from "../../../modules/user/domain/role.enum";
 import { Company } from "./Company";
-import { Laboratory } from "./Laboratory";
+import { Sector } from "./Sector";
+import { OperatorPosition } from "./OperatorPosition";
 
 @Entity('user')
 export class User {
@@ -39,8 +40,12 @@ export class User {
     @JoinColumn({ name: 'companyId' })
     company: Company
 
-    //relacionamento com laboratorio caso o usuario seja LAB 
-    @ManyToOne(()=>Laboratory,laboratory => laboratory.users, {nullable: true})
+    //relacionamento com setor caso o usuario seja LAB 
+    @ManyToOne(()=>Sector,sector => sector.users, {nullable: true})
     @JoinColumn({ name: 'laboratoryId' })
-    laboratory?:Laboratory
+    sector?:Sector
+
+    @ManyToOne(() => OperatorPosition, position => position.users, { nullable: true })
+    @JoinColumn({ name: 'positionId' })
+    position?: OperatorPosition
 }

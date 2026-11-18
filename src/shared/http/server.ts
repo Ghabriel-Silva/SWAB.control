@@ -10,11 +10,14 @@ const app = express()
 
 
 app.use(cors({
-    origin:[
-        "http://localhost:3000"
-    ]
-}))
-
+    origin: [
+        "http://localhost:3000",
+        "http://192.168.1.10:3000"
+    ],
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"]
+}));
 app.use(express.json())
 
 
@@ -25,7 +28,7 @@ AppDataSource.initialize().then(async () => {
     console.log('DataBase start')
 
     app.listen(process.env.PORT || 8080, () => {
-        console.log('Server Started!') 
+        console.log('Server Started!')
     })
 })
 

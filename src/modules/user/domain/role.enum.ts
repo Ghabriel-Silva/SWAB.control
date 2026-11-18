@@ -2,5 +2,6 @@
 export enum UserRole {
     OWNER = 'OWNER',
     ADMIN = 'ADMIN', 
-    LAB = 'LAB'
+    LAB = 'LAB',
+    PRODUCTION = 'PRODUCTION'
 }

@@ -1,0 +1,100 @@
+import { Repository } from 'typeorm'
+import { Area } from '../../../shared/database/entities/Area'
+import { AppDataSource } from '../../../shared/database/data-source'
+import { CreateAreaType } from '../dto/schemas/create.area'
+import { UpdateAreaType } from '../dto/schemas/update.area'
+
+class AreaRepository {
+    private repository: Repository<Area>
+
+    constructor() {
+        this.repository = AppDataSource.getRepository(Area)
+    }
+
+    getAreas = (companyId: string): Promise<Area[]> => {
+        return this.repository.find({
+            where: {
+                company: {
+                    id: companyId
+                },
+                isActive: true
+            },
+            order: {
+                createdAt: 'ASC'
+            }
+        })
+    }
+
+    findById = async (companyId: string, id: string): Promise<Area | null> => {
+        return this.repository.findOneBy({
+            id,
+            company: {
+                id: companyId
+            }
+        })
+    }
+
+    existsActiveById = async (
+        companyId: string,
+        id: string
+    ): Promise<boolean> => {
+        return this.repository.exists({
+            where: {
+                id,
+                company: {
+                    id: companyId
+                },
+                isActive: true
+            }
+        })
+    }
+
+    existName = async (companyId: string, name: string): Promise<Area | null> => {
+        return this.repository.findOneBy({
+            name,
+            company: {
+                id: companyId
+            }
+        })
+    }
+
+    createArea = async (companyId: string, data: CreateAreaType): Promise<Area> => {
+        const record = this.repository.create({
+            name: data.name,
+            company: {
+                id: companyId
+            }
+        })
+        return this.repository.save(record)
+    }
+
+    updateArea = async (companyId: string, id: string, data: UpdateAreaType) => {
+        return this.repository.update(
+            {
+                id,
+                company: {
+                    id: companyId
+                }
+            },
+            {
+                name: data.name
+            }
+        )
+    }
+
+    cancelArea = async (companyId: string, id: string) => {
+        return this.repository.update(
+            {
+                id,
+                company: {
+                    id: companyId
+                }
+            },
+            {
+                isActive: false
+            }
+        )
+    }
+}
+
+export default AreaRepository

@@ -1,7 +1,7 @@
 import { Column, CreateDateColumn, Entity, JoinColumn, ManyToMany, ManyToOne, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 import { OperatorPosition } from "./OperatorPosition";
 import { Company } from "./Company";
-import { Laboratory } from "./Laboratory";
+import { Sector } from "./Sector";
 import { Swab } from "./Swab";
 
 @Entity('operator')
@@ -33,9 +33,9 @@ export class Operator {
     company: Company
 
     //Relacionamento e foreing key de lab
-    @ManyToOne(() => Laboratory, lab => lab.operators)
+    @ManyToOne(() => Sector, lab => lab.operators)
     @JoinColumn({ name: 'laboratoryId' })
-    laboratory: Laboratory
+    sector: Sector
 
     @OneToMany(() => Swab, swab => swab.operator)
     swabs: Swab[]

@@ -1,10 +1,11 @@
 import { Column, CreateDateColumn, Entity, JoinColumn, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 import { User } from "./User";
-import { Laboratory } from "./Laboratory";
+import { Sector } from "./Sector";
 import { OperatorPosition } from "./OperatorPosition";
 import { Operator } from "./Operator";
 import { Location } from "./Location";
 import { Swab } from "./Swab";
+import { Area } from "./Area";
 @Entity('company')
 export class Company {
     @PrimaryGeneratedColumn('uuid')
@@ -38,8 +39,8 @@ export class Company {
     @OneToMany(() => User, user => user.company)
     users: User[]
 
-    @OneToMany(() => Laboratory, laboratory => laboratory.company)
-    laboratories: Laboratory[]
+    @OneToMany(() => Sector, sector => sector.company)
+    sectors: Sector[]
 
     @OneToMany(() => OperatorPosition, operatorPosition => operatorPosition.company)
     operatorsPosition: OperatorPosition[]
@@ -50,4 +51,7 @@ export class Company {
 
     @OneToMany(() => Location, location => location.company)
     locations: Location[]
+
+    @OneToMany(() => Area, area => area.company)
+    areas: Area[]
 }

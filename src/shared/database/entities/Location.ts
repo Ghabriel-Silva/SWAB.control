@@ -1,6 +1,7 @@
 import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 import { Company } from "./Company";
 import { Swab } from "./Swab";
+import { Area } from "./Area";
 
 @Entity('location')
 export class Location {
@@ -31,6 +32,10 @@ export class Location {
     @ManyToOne(() => Company, company => company.locations)
     @JoinColumn({ name: 'companyId' })
     company: Company
+
+    @ManyToOne(() => Area, area => area.locations, { nullable: true })
+    @JoinColumn({ name: 'areaId' })
+    area: Area | null
 
     @OneToMany(() => Swab, swab => swab.location)
     swabs: Swab[]

@@ -37,6 +37,11 @@ class SwabFilterRepository {
                 locationId: filters.locationId
             })
         }
+        if (filters.areaId) {
+            query.andWhere('location.area = :areaId', {
+                areaId: filters.areaId
+            })
+        }
         if (filters.result) {
             query.andWhere('check.result = :result', {
                 result: filters.result

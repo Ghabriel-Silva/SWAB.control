@@ -1,8 +1,6 @@
 import { Repository, UpdateResult } from "typeorm"
 import { Operator } from "../../../shared/database/entities/Operator"
 import { AppDataSource } from "../../../shared/database/data-source"
-import { OperatorPosition } from "../../../shared/database/entities/OperatorPosition"
-import { Laboratory } from "../../../shared/database/entities/Laboratory"
 import { CreateOperatorType } from "../dto/schemas/create.operator"
 import { UpdateOperatorType } from "../dto/schemas/update.operator"
 import { GetOperatorType } from "../dto/schemas/get.operator"
@@ -11,28 +9,24 @@ import { FilterResponseRepo } from "../../../shared/types/repository.filter"
 
 class OperatorRepository {
     private operatorRepository: Repository<Operator>
-    private possitionRepository: Repository<OperatorPosition>
-    private laboratoryRepository: Repository<Laboratory>
 
     constructor() {
         this.operatorRepository = AppDataSource.getRepository(Operator)
-        this.possitionRepository = AppDataSource.getRepository(OperatorPosition)
-        this.laboratoryRepository = AppDataSource.getRepository(Laboratory)
     }
 
     getOperator = async (companyId: string, dataParams: GetOperatorType): Promise<FilterResponseRepo<Operator[]>> => {
         const query = this.operatorRepository
             .createQueryBuilder('operator')
-            .leftJoinAndSelect('operator.laboratory', 'laboratory')
+            .leftJoinAndSelect('operator.sector', 'sector')
             .leftJoinAndSelect('operator.position', 'position')
             .where('operator.company = :companyId', { companyId: companyId })
             .orderBy('operator.createdAt', 'ASC')
             .skip((dataParams.page! - 1) * dataParams.limit!)
             .take(dataParams.limit)
 
-        if (dataParams.laboratory) {
-            query.andWhere('laboratory.id IN (:...laboratoryId)', {
-                laboratoryId: dataParams.laboratory
+        if (dataParams.sector) {
+            query.andWhere('sector.id IN (:...sectorId)', {
+                sectorId: dataParams.sector
             })
         }
         if (dataParams.position) {
@@ -40,11 +34,7 @@ class OperatorRepository {
                 positionId: dataParams.position
             })
         }
-        if (dataParams.isActive !== undefined) {
-            query.andWhere('operator.isActive = :isActive', {
-                isActive: dataParams.isActive
-            })
-        }
+        query.andWhere('operator.isActive = :isActive', { isActive: true })
         if (dataParams.name) {
             query.andWhere('operator.name LIKE :name', {
                 name: `%${dataParams.name}%`
@@ -60,35 +50,13 @@ class OperatorRepository {
 
     }
 
-    existPosition = async (companyId: string, positionId: string): Promise<boolean> => {
-        return await this.possitionRepository.exists({
-            where: {
-                company: {
-                    id: companyId
-                },
-                id: positionId
-            }
-        })
-    }
-
-    existeLaboratory = async (companyId: string, laboratoryId: string): Promise<boolean> => {
-        return await this.laboratoryRepository.exists({
-            where: {
-                company: {
-                    id: companyId
-                },
-                id: laboratoryId
-            }
-        })
-    }
-
     createOperator = async (companyId: string, data: CreateOperatorType): Promise<Operator> => {
         const createOperator = this.operatorRepository.create({
             company: {
                 id: companyId
             },
-            laboratory: {
-                id: data.laboratory
+            sector: {
+                id: data.sector
             },
             position: {
                 id: data.position
@@ -134,8 +102,8 @@ class OperatorRepository {
                 id: idOperator
             },
             {
-                laboratory: {
-                    id: data.laboratory
+                sector: {
+                    id: data.sector
                 },
                 position: {
                     id: data.position

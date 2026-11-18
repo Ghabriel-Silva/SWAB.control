@@ -39,5 +39,6 @@
       // Ignora checagem de tipos em arquivos de definição (.d.ts), acelera compilação.
       "forceConsistentCasingInFileNames": true
       // Garante que a importação de arquivos respeite maiúsculas e minúsculas.
-   }
+   },
+   "include": ["src/**/*"]
 }
