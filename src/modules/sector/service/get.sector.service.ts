@@ -1,5 +1,4 @@
-import { Sector } from '../../../shared/database/entities/Sector'
-import { SwabFilterResponse } from '../../../shared/types/filters.response'
+import { pagination, listMeta } from '../../../shared/types/listPagination'
 import { GetSectorType } from '../dto/schemas/get.sector'
 import SectorRepository from '../repository/sector.repository'
 
@@ -9,25 +8,10 @@ class GetSector {
     execute = async (
         companyId: string,
         query: GetSectorType
-    ): Promise<SwabFilterResponse<Sector[]>> => {
-        const page = query.page ?? 1
-        const limit = query.limit ?? 10
-        const result = await this.repository.getSectors(
-            companyId,
-            {
-                page,
-                limit
-            }
-        )
-        return {
-            data: result.data,
-            meta: {
-                page,
-                limit,
-                total: result.total,
-                totalPages: Math.ceil(result.total / limit)
-            }
-        }
+    ) => {
+        const params = pagination(query)
+        const { data, total } = await this.repository.getSectors(companyId, params)
+        return { data, meta: listMeta(params, total) }
     }
 
 }

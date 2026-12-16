@@ -1,4 +1,5 @@
-import AppError from "../../../shared/errors/AppError";
+import { pagination, listMeta } from '../../../shared/types/listPagination'
+import type { ListQuery } from '../../../shared/types/listPagination'
 import UserRepository from "../repository/user.repository";
 
 
@@ -6,15 +7,10 @@ import UserRepository from "../repository/user.repository";
 class GetUser {
     constructor(private userRepository: UserRepository) { }
 
-    execute = (companyId: string) => {
-        const users = this.userRepository.getUser(companyId)
-        if (!users) {
-            throw new AppError(
-                404,
-                'Nenhum usuario encontrado'
-            )
-        }
-        return users
+    execute = async (companyId: string, query: ListQuery) => {
+        const params = pagination(query)
+        const [data, total] = await this.userRepository.getUser(companyId, params)
+        return { data, meta: listMeta(params, total) }
     }
 
 }

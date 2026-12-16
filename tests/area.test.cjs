@@ -78,19 +78,19 @@ test('area: list returns the full result including an empty array', async () => 
     const repository = {
         getAreas: async companyId => {
             assert.equal(companyId, 'company-a')
-            return areas
+            return [areas, areas.length]
         }
     }
     const service = new GetArea(repository)
-    assert.deepEqual(await service.execute('company-a'), areas)
-    repository.getAreas = async () => []
-    assert.deepEqual(await service.execute('company-a'), [])
+    assert.deepEqual(await service.execute('company-a', {}), { data: areas, meta: null })
+    repository.getAreas = async () => [[], 0]
+    assert.deepEqual(await service.execute('company-a', {}), { data: [], meta: null })
 })
 
 test('area: repository scopes reads and writes to company and lists active areas', async () => {
     const calls = []
     const fake = {
-        find: async options => { calls.push(options); return [] },
+        findAndCount: async options => { calls.push(options); return [[], 0] },
         findOneBy: async options => { calls.push(options); return null },
         update: async (where, data) => { calls.push({ where, data }); return { affected: 1 } },
         create: data => data,
@@ -104,10 +104,10 @@ test('area: repository scopes reads and writes to company and lists active areas
     } finally {
         AppDataSource.getRepository = original
     }
-    await repository.getAreas('company-a')
+    await repository.getAreas('company-a', {})
     assert.deepEqual(calls[0], {
         where: { company: { id: 'company-a' }, isActive: true },
-        order: { createdAt: 'ASC' }
+        skip: undefined, take: undefined, order: { createdAt: 'ASC', id: 'ASC' }
     })
     await repository.findById('company-a', 'area-a')
     await repository.existName('company-a', 'SILOS')

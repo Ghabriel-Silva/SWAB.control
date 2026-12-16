@@ -29,7 +29,7 @@ const controller = new PositionController(service)
 positionRoutes.use(authenticateMiddleware)
 
 positionRoutes.get('/',
-    authorizeRoles(UserRole.ADMIN, UserRole.OWNER, UserRole.LAB),
+    authorizeRoles(UserRole.ADMIN, UserRole.OWNER, UserRole.LAB, UserRole.PRODUCTION),
     validateData(GetPositionSchema, 'query'),
     asyncHandler(controller.getPositions)
 )

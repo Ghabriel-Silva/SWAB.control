@@ -25,9 +25,10 @@ class PositionRepository {
                 isActive: true
             },
             order: {
-                createdAt: 'ASC'
+                createdAt: 'ASC',
+                id: 'ASC'
             },
-            skip: (query.page - 1) * query.limit,
+            skip: query.page && query.limit ? (query.page - 1) * query.limit : undefined,
             take: query.limit
         })
         return {

@@ -53,7 +53,7 @@ test('repository filters assignments by company and active status and selects sa
     try {
         AppDataSource.getRepository = target => {
             if (target === Sector) return fakeAssignment
-            if (target === User) return { find: async query => { options = query; return [] } }
+            if (target === User) return { findAndCount: async query => { options = query; return [[], 0] } }
             return {}
         }
         repository = new UserRepository()
@@ -61,7 +61,7 @@ test('repository filters assignments by company and active status and selects sa
         AppDataSource.getRepository = original
     }
     assert.equal(await repository.existsActiveSector('company-a', sectorId), false)
-    assert.deepEqual(await repository.getUser('company-a'), [])
+    assert.deepEqual(await repository.getUser('company-a'), [[], 0])
     assert.deepEqual(options.relations, { sector: true, position: true })
     assert.equal(options.select.password, undefined)
     assert.equal(options.select.position.name, true)

@@ -1,3 +1,4 @@
+import { paginationSchema } from '../../../../shared/types/listPagination'
 import * as yup from "yup"
 import { BaseOperatorSchema } from "./base.operator"
 
@@ -30,21 +31,6 @@ export const GetOperatorSchema = BaseOperatorSchema.shape({
         })
         .of(yup.string().uuid('Setor deve ser valido'))
         .optional(),
-
-    page: yup
-        .number()
-        .transform(value => Number(value))
-        .typeError('page deve ser um número')
-        .min(1, 'page deve ser maior que 0')
-        .optional(),
-
-    limit: yup
-        .number()
-        .transform(value => Number(value))
-        .typeError('limit deve ser um número')
-        .min(1, 'limit deve ser maior que 0')
-        .max(100, 'limit deve ser no máximo 100')
-        .optional(),
-})
+}).concat(paginationSchema)
 
 export type GetOperatorType = yup.InferType<typeof GetOperatorSchema>

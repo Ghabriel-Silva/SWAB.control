@@ -1,3 +1,4 @@
+import type { ListQuery } from '../../../shared/types/listPagination'
 import { Repository } from "typeorm";
 import { User } from "../../../shared/database/entities/User";
 import { AppDataSource } from "../../../shared/database/data-source";
@@ -90,8 +91,11 @@ class UserRepository {
         )
     }
 
-    getUser = async (companyId: string): Promise<User[]> => {
-        return await this.userRepository.find({
+    getUser = async (companyId: string, { page, limit }: ListQuery = {}) => {
+        return this.userRepository.findAndCount({
+            skip: page && limit ? (page - 1) * limit : undefined,
+            take: limit,
+            order: { createdAt: 'ASC', id: 'ASC' },
             select: {
                 id: true,
                 name: true,

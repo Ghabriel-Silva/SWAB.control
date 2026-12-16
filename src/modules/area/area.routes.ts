@@ -8,6 +8,7 @@ import AreaRepository from './repository/area.repository'
 import AreaController from './controller/area.controller'
 import AreaService from './service/area.service'
 import GetArea from './service/get.area.service'
+import { GetAreaSchema } from './dto/schemas/get.area'
 import { CreateArea } from './service/create.area.service'
 import UpdateArea from './service/update.area.service'
 import CancelArea from './service/cancel.area.service'
@@ -28,7 +29,8 @@ const controller = new AreaController(service)
 areaRoutes.use(authenticateMiddleware)
 
 areaRoutes.get('/',
-    authorizeRoles(UserRole.ADMIN, UserRole.OWNER, UserRole.LAB),
+    authorizeRoles(UserRole.ADMIN, UserRole.OWNER, UserRole.LAB, UserRole.PRODUCTION),
+    validateData(GetAreaSchema, 'query'),
     asyncHandler(controller.getAreas)
 )
 

@@ -1,3 +1,4 @@
+import { paginationSchema } from '../../shared/types/listPagination'
 import { Router } from "express";
 import UserRepository from "./repository/user.repository";
 import authenticateMiddleware from "../../shared/http/middlewares/authenticateMiddleware";
@@ -37,6 +38,7 @@ userRoutes.post('/',
 userRoutes.get('/',
     authenticateMiddleware,
     authorizeRoles(UserRole.ADMIN, UserRole.OWNER),
+    validateData(paginationSchema, 'query'),
     asyncHandler(userController.getUser)
 )
 

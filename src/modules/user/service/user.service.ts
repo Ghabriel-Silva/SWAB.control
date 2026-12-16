@@ -1,3 +1,4 @@
+import type { ListQuery } from '../../../shared/types/listPagination'
 import CreateUser from "./create.user.service";
 import GetUser from "./get.user.service";
 import { CreateUserType } from "../dto/schemas/create-user.schema";
@@ -25,8 +26,8 @@ class UserService {
         return this.userCancel.execute(id, payload)
     }
 
-    async getUser(companyId: string) {
-        return this.userGet.execute(companyId)
+    async getUser(companyId: string, query: ListQuery) {
+        return this.userGet.execute(companyId, query)
     }
 }
 

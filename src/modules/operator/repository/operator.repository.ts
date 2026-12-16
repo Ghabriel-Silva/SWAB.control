@@ -21,8 +21,11 @@ class OperatorRepository {
             .leftJoinAndSelect('operator.position', 'position')
             .where('operator.company = :companyId', { companyId: companyId })
             .orderBy('operator.createdAt', 'ASC')
-            .skip((dataParams.page! - 1) * dataParams.limit!)
-            .take(dataParams.limit)
+            .addOrderBy('operator.id', 'ASC')
+
+        if (dataParams.page && dataParams.limit) {
+            query.skip((dataParams.page - 1) * dataParams.limit).take(dataParams.limit)
+        }
 
         if (dataParams.sector) {
             query.andWhere('sector.id IN (:...sectorId)', {

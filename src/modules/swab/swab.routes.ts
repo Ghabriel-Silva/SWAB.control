@@ -90,7 +90,7 @@ swabRoutes.patch('/:id/status',
 swabRoutes.get('/',
     authenticateMiddleware,
     validateData(filterSwabsQuerySchema, 'query'),
-    authorizeRoles(UserRole.ADMIN, UserRole.OWNER, UserRole.LAB),
+    authorizeRoles(UserRole.ADMIN, UserRole.OWNER, UserRole.LAB, UserRole.PRODUCTION),
     asyncHandler(swabController.filterSwabs)
 )
 

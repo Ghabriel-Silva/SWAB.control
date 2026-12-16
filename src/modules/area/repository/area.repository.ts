@@ -1,4 +1,5 @@
 import { Repository } from 'typeorm'
+import { GetAreaType } from '../dto/schemas/get.area'
 import { Area } from '../../../shared/database/entities/Area'
 import { AppDataSource } from '../../../shared/database/data-source'
 import { CreateAreaType } from '../dto/schemas/create.area'
@@ -11,8 +12,10 @@ class AreaRepository {
         this.repository = AppDataSource.getRepository(Area)
     }
 
-    getAreas = (companyId: string): Promise<Area[]> => {
-        return this.repository.find({
+    getAreas = (companyId: string, { page, limit }: GetAreaType) => {
+        return this.repository.findAndCount({
+            skip: page && limit ? (page - 1) * limit : undefined,
+            take: limit,
             where: {
                 company: {
                     id: companyId
@@ -20,7 +23,8 @@ class AreaRepository {
                 isActive: true
             },
             order: {
-                createdAt: 'ASC'
+                createdAt: 'ASC',
+                id: 'ASC'
             }
         })
     }

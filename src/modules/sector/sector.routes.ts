@@ -29,7 +29,7 @@ const controller = new SectorController(service)
 sectorRoutes.use(authenticateMiddleware)
 
 sectorRoutes.get('/',
-    authorizeRoles(UserRole.ADMIN, UserRole.OWNER, UserRole.LAB),
+    authorizeRoles(UserRole.ADMIN, UserRole.OWNER, UserRole.LAB, UserRole.PRODUCTION),
     validateData(GetSectorSchema, 'query'),
     asyncHandler(controller.getSectors)
 )

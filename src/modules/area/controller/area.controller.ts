@@ -2,6 +2,7 @@ import { Request, Response } from 'express'
 import { successResponse } from '../../../shared/responses/success'
 import { Params } from '../../../shared/types/params.type'
 import AreaService from '../service/area.service'
+import { GetAreaType } from '../dto/schemas/get.area'
 import { CreateAreaType } from '../dto/schemas/create.area'
 import { UpdateAreaType } from '../dto/schemas/update.area'
 import { AREA_MESSAGES } from '../constants.ts/area.messages'
@@ -10,11 +11,13 @@ class AreaController {
     constructor(private service: AreaService) { }
 
     getAreas = async (req: Request, res: Response) => {
-        const result = await this.service.getAreas(req.user!.companyId)
+        const query = req.query as unknown as GetAreaType
+        const result = await this.service.getAreas(req.user!.companyId, query)
         res.json(
             successResponse(
-                result,
-                result.length ? AREA_MESSAGES.GET_SUCCESS : AREA_MESSAGES.GET_EMPTY
+                result.data,
+                result.data.length ? AREA_MESSAGES.GET_SUCCESS : AREA_MESSAGES.GET_EMPTY,
+                result.meta
             )
         )
     }

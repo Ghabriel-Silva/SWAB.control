@@ -1,3 +1,4 @@
+import type { ListQuery } from '../../../shared/types/listPagination'
 import { Request, Response } from "express";
 import { successResponse } from "../../../shared/responses/success";
 import UserService from "../service/user.service";
@@ -34,11 +35,12 @@ class UserController {
     getUser = async (req: Request, res: Response) => {
         const paylod = req.user as MyJwtPayload
 
-        const resp = await this.userService.getUser(paylod?.companyId)
+        const resp = await this.userService.getUser(paylod.companyId, req.query as ListQuery)
         res.json(
             successResponse(
-                resp,
-                'Usuários encontrados'
+                resp.data,
+                'Usuários encontrados',
+                resp.meta
             )
         )
     }

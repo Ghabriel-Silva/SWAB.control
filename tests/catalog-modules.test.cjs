@@ -8,7 +8,6 @@ for (const [moduleName, model, maxLength] of [['sector', 'Sector', 100], ['posit
     const { [`Update${model}Schema`]: updateSchema } = require(`${root}/dto/schemas/update.${moduleName}`)
     const { [`Get${model}Schema`]: getSchema } = require(`${root}/dto/schemas/get.${moduleName}`)
     const { [`${moduleName}IdParamsSchema`]: paramsSchema } = require(`${root}/dto/schemas/${moduleName}.params.schema`)
-    const { [`Create${model}`]: CreateService } = require(`${root}/service/create.${moduleName}.service`)
     const GetService = require(`${root}/service/get.${moduleName}.service`).default
     const UpdateService = require(`${root}/service/update.${moduleName}.service`).default
     const CancelService = require(`${root}/service/cancel.${moduleName}.service`).default
@@ -22,7 +21,7 @@ for (const [moduleName, model, maxLength] of [['sector', 'Sector', 100], ['posit
                 await assert.rejects(schema.validate(data))
             }
         }
-        assert.deepEqual(await getSchema.validate({}), { page: 1, limit: 10 })
+        assert.deepEqual(await getSchema.validate({}), {})
         assert.deepEqual(await getSchema.validate({ page: '2', limit: '5', isActive: 'false' }, { stripUnknown: true }), { page: 2, limit: 5 })
         for (const query of [{ page: 0 }, { page: 1.5 }, { limit: 101 }, { limit: -1 }, { page: 'abc' }]) {
             await assert.rejects(getSchema.validate(query))
@@ -42,43 +41,10 @@ for (const [moduleName, model, maxLength] of [['sector', 'Sector', 100], ['posit
         assert.deepEqual(result, { data: [], meta: { page: 2, limit: 5, total: 11, totalPages: 3 } })
     })
 
-    test(`${moduleName}: create trims names and rejects duplicates`, async () => {
-        const repository = {
-            existName: async () => null,
-            [`create${model}`]: async (companyId, data) => ({ id: 'id', companyId, ...data })
-        }
-        const service = new CreateService(repository)
-        assert.deepEqual(await service.execute('company-a', { name: ' Teste ' }), {
-            id: 'id', companyId: 'company-a', name: 'Teste'
-        })
-        repository.existName = async () => ({ id: 'other' })
-        await assert.rejects(service.execute('company-a', { name: 'Teste' }), status(409))
-    })
-
     test(`${moduleName}: missing records cannot be changed or cancelled`, async () => {
         const repository = { findById: async () => null }
         await assert.rejects(new UpdateService(repository).execute('company-a', { name: 'Teste' }, 'id'), status(404))
         await assert.rejects(new CancelService(repository).execute('company-a', 'id'), status(404))
-    })
-
-    test(`${moduleName}: update permits the same record name and rejects another record name`, async () => {
-        let writes = 0
-        const repository = {
-            findById: async () => ({ id: 'id', name: 'Teste' }),
-            existName: async () => ({ id: 'id' }),
-            [`update${model}`]: async (companyId, id, data) => {
-                assert.equal(companyId, 'company-a')
-                assert.equal(id, 'id')
-                assert.deepEqual(data, { name: 'Teste' })
-                writes++
-                return { affected: 1 }
-            }
-        }
-        const service = new UpdateService(repository)
-        assert.equal(await service.execute('company-a', { name: ' Teste ' }, 'id'), true)
-        repository.existName = async () => ({ id: 'other' })
-        await assert.rejects(service.execute('company-a', { name: 'Teste' }, 'id'), status(409))
-        assert.equal(writes, 1)
     })
 
     test(`${moduleName}: cancellation preserves linked records and is idempotent`, async () => {

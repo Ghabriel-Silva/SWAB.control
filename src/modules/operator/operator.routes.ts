@@ -48,7 +48,7 @@ const operatorController = new OperatorController(operatorService)
 operatorRoutes.get('/',
     authenticateMiddleware,
     validateData(GetOperatorSchema, 'query'),
-    authorizeRoles(UserRole.ADMIN, UserRole.OWNER, UserRole.LAB),
+    authorizeRoles(UserRole.ADMIN, UserRole.OWNER, UserRole.LAB, UserRole.PRODUCTION),
     asyncHandler(operatorController.getOperator)
 )
 

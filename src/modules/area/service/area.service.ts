@@ -2,6 +2,7 @@ import { CreateAreaType } from '../dto/schemas/create.area'
 import { UpdateAreaType } from '../dto/schemas/update.area'
 import { CreateArea } from './create.area.service'
 import GetArea from './get.area.service'
+import { GetAreaType } from '../dto/schemas/get.area'
 import UpdateArea from './update.area.service'
 import CancelArea from './cancel.area.service'
 
@@ -13,8 +14,8 @@ class AreaService {
         private cancelService: CancelArea
     ) { }
 
-    getAreas = (companyId: string) => {
-        return this.getService.execute(companyId)
+    getAreas = (companyId: string, query: GetAreaType) => {
+        return this.getService.execute(companyId, query)
     }
 
     createArea = (companyId: string, data: CreateAreaType) => {
