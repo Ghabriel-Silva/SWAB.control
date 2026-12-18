@@ -77,7 +77,14 @@ class SectorRepository {
                 id: companyId
             }
         })
-        return this.repository.save(record)
+        const recordSector = await this.repository.save(record)
+        return {
+            id: recordSector.id,
+            name: recordSector.name,
+            isActive: recordSector.isActive,
+            createdAt: recordSector.createdAt,
+            updatedAt: recordSector.updatedAt,
+        } as Sector
     }
 
     updateSector = async (companyId: string, id: string, data: UpdateSectorType) => {

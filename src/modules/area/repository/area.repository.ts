@@ -69,7 +69,14 @@ class AreaRepository {
                 id: companyId
             }
         })
-        return this.repository.save(record)
+        const saved = await this.repository.save(record)
+        return {
+            id: saved.id,
+            name: saved.name, 
+            isActive: saved.isActive,
+            createdAt: saved.createdAt,
+            updatedAt: saved.updatedAt
+        } as Area
     }
 
     updateArea = async (companyId: string, id: string, data: UpdateAreaType) => {

@@ -20,8 +20,8 @@ class OperatorRepository {
             .leftJoinAndSelect('operator.sector', 'sector')
             .leftJoinAndSelect('operator.position', 'position')
             .where('operator.company = :companyId', { companyId: companyId })
-            .orderBy('operator.createdAt', 'ASC')
-            .addOrderBy('operator.id', 'ASC')
+            .orderBy('operator.isActive', 'DESC')
+            .addOrderBy('operator.createdAt', 'ASC')
 
         if (dataParams.page && dataParams.limit) {
             query.skip((dataParams.page - 1) * dataParams.limit).take(dataParams.limit)
@@ -37,7 +37,6 @@ class OperatorRepository {
                 positionId: dataParams.position
             })
         }
-        query.andWhere('operator.isActive = :isActive', { isActive: true })
         if (dataParams.name) {
             query.andWhere('operator.name LIKE :name', {
                 name: `%${dataParams.name}%`

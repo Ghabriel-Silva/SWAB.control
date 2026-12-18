@@ -10,16 +10,24 @@ export class CreatePosition {
     execute = async (companyId: string, data: CreatePositionType) => {
         const name = data.name.trim().toUpperCase()
 
-        if (await this.repository.existName(companyId, name)) {
-            throw new AppError
-                (
-                    409
-                    , POSITION_MESSAGES.NAME_ALREADY_EXISTS
+        const existing = await this.repository.existName(companyId, name)
+
+        if (existing) {
+            if (existing.isActive === false) {
+                throw new AppError(
+                    409,
+                    'Já existe um cadastro com esse nome, mas está inativo. Acesse as configurações para reativá-lo.'
                 )
+            }
+
+            throw new AppError(
+                409,
+                POSITION_MESSAGES.NAME_ALREADY_EXISTS
+            )
         }
         try {
             return await this.repository.createPosition(
-                companyId, {name}
+                companyId, { name }
             )
         } catch (error) {
             //se o error vim do TypeORM e for um erro de duplicidade de entrada, lança um AppError com status 409 e a mensagem apropriada

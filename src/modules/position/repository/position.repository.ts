@@ -24,6 +24,13 @@ class PositionRepository {
                 },
                 isActive: true
             },
+            select: {
+                id: true,
+                name: true,
+                isActive: true,
+                createdAt: true,
+                updatedAt: true
+            },
             order: {
                 createdAt: 'ASC',
                 id: 'ASC'
@@ -31,6 +38,7 @@ class PositionRepository {
             skip: query.page && query.limit ? (query.page - 1) * query.limit : undefined,
             take: query.limit
         })
+
         return {
             data,
             total
@@ -68,10 +76,12 @@ class PositionRepository {
         companyId: string,
         name: string
     ): Promise<OperatorPosition | null> => {
-        return this.repository.findOneBy({
-            name,
-            company: {
-                id: companyId
+        return this.repository.findOne({
+            where: {
+                name,
+                company: {
+                    id: companyId
+                }
             }
         })
     }
@@ -86,12 +96,20 @@ class PositionRepository {
                 id: companyId
             }
         })
-        return this.repository.save(record)
+
+        const recordPossition = await this.repository.save(record)
+        return {
+            id: recordPossition.id,
+            name: recordPossition.name,
+            createdAt: recordPossition.createdAt,
+            updatedAt: recordPossition.updatedAt,
+            isActive: recordPossition.isActive
+        } as OperatorPosition
     }
 
     updatePosition = async (companyId: string, id: string, data: UpdatePositionType) => {
         return this.repository.update(
-             {
+            {
                 id,
                 company: {
                     id: companyId
